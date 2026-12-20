@@ -4,6 +4,7 @@ mod directory;
 mod picker;
 mod shortcuts;
 mod ssh;
+mod stats;
 mod tabs;
 mod transfer;
 
@@ -170,6 +171,7 @@ fn server_fields(ui: &mut egui::Ui, s: &mut Server) {
     });
 }
 struct App {
+    monitor: Option<stats::Monitor>,
     panel: Option<Panel>,
     servers: Vec<Server>,
     load_error: Option<String>,
@@ -195,6 +197,7 @@ impl App {
     fn empty() -> Self {
         let (sender, events) = mpsc::channel();
         Self {
+            monitor: None,
             panel: Some(Panel::Sessions),
             servers: Vec::new(),
             load_error: None,
@@ -635,6 +638,9 @@ impl eframe::App for App {
         if self.editor.is_none() && ctx.input(|i| i.focused) {
             self.handle_shortcuts(ctx);
         }
+        let session = self.sessions.get(&self.active)
+            .filter(|s| !s.ended && !s.registering && self.editor.is_none());
+        stats::show(ctx, &mut self.monitor, session);
         egui::SidePanel::left("rail")
             .exact_width(46.)
             .resizable(false)

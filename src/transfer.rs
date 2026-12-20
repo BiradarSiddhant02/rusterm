@@ -22,7 +22,7 @@ pub(crate) fn client(program: &str, server: &Server) -> Command {
         "-oConnectTimeout=8",
         "-oServerAliveInterval=10",
         "-oServerAliveCountMax=1",
-        "-P",
+        if program == "ssh" { "-p" } else { "-P" },
         &server.port.to_string(),
         "-o",
         &format!("User={}", server.user),
